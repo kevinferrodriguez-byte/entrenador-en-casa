@@ -71,3 +71,45 @@ function advise(e,v,n,p,H){
   return{t:'keep',m:`Misma carga. Meta: ${goal(l)}${u} en todas las series con esfuerzo de 8 o menos.`+(big?' El siguiente salto de disco es grande, por eso pide más repeticiones.':'')};
 }
 const kg=x=>String(x).replace('.',',')+' kg';
+
+/* ---------- Constancia ---------- */
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+const lunes=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()};
+const masDias=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return d.getTime()};
+// La racha cuenta días entrenados. El descanso no la rompe y cada semana perdona un día.
+// La primera semana y la semana en curso nunca la rompen.
+function racha(H,meta,now=Date.now()){
+  const W=new Map();H.forEach(s=>{const k=lunes(s.ts),w=W.get(k)||{d:new Set(),m:0};w.d.add(dayKey(s.ts));if(!w.m)w.m=s.meta||meta;W.set(k,w)});
+  const act=lunes(now),ini=W.size?Math.min(...W.keys()):act,ok=k=>{const w=W.get(k);return!!w&&w.d.size>=Math.max(1,w.m-1)};
+  let dias=0,sem=0,mejor=0;
+  for(let k=ini;k<=act;k=masDias(k,7)){
+    const n=W.get(k)?.d.size||0;
+    if(k===act||k===ini||ok(k)){dias+=n;if(n&&ok(k))sem++}else{mejor=Math.max(mejor,dias+n);dias=0;sem=0}
+    mejor=Math.max(mejor,dias);
+  }
+  const n=W.get(act)?.d.size||0;
+  return{dias,sem,mejor,nueva:ini===act,hoy:W.get(act)?.d.has(dayKey(now))||false,semana:n,faltan:Math.max(0,Math.max(1,meta-1)-n)};
+}
+const vol=s=>Math.round(s.ex.reduce((t,x)=>{const e=byId[x.id];return t+(e&&!e.t?x.sets.reduce((a,z)=>a+z.kg*z.r*(e.eq==='db2'?2:1)*(e.uni?2:1),0):0)},0));
+// Mejor serie: primero el peso y luego las repeticiones
+const mejorS=x=>x.sets.reduce((b,z)=>!b||z.kg>b.kg||z.kg===b.kg&&z.r>b.r?z:b,null);
+function records(s,antes){
+  return s.ex.flatMap(x=>{const a=mejorS(x);let b=null;for(const h of antes)for(const y of h.ex)if(y.id===x.id&&y.v===x.v){const t=mejorS(y);if(t&&(!b||t.kg>b.kg||t.kg===b.kg&&t.r>b.r))b=t}
+    return a&&b&&(a.kg>b.kg||a.kg===b.kg&&a.r>b.r)?[{id:x.id,a,b}]:[]});
+}
+function logros(H,meta){
+  const r=racha(H,meta),n=H.length,k=H.reduce((t,s)=>t+vol(s),0),pats=new Set(H.flatMap(s=>s.ex.map(x=>byId[x.id]?.pat))).size;
+  let rec=0;for(let i=0;i<H.length;i++)rec+=records(H[i],H.slice(i+1)).length;
+  return[['Primera sesión',n,1],['Cuerpo completo: 5 movimientos',pats,5],['Racha de 5 días',r.mejor,5],['10 sesiones',n,10],['Racha de 15 días',r.mejor,15],['5 récords personales',rec,5],['10.000 kg movidos',k,1e4],['25 sesiones',n,25],['Racha de 30 días',r.mejor,30],['50 sesiones',n,50],['100.000 kg movidos',k,1e5],['100 sesiones',n,100]].map(([t,v,g])=>({t,v:Math.min(v,g),g,ok:v>=g}));
+}
+// Avance hacia la próxima carga: 0 a 1
+function avance(e,v,n,p,H){
+  const o=opts(e.eq,p),nx=o[n+1],L=[];
+  for(const s of H){const x=s.ex.find(x=>x.id===e.id&&x.v===v);if(x&&x.sets.length)L.push(x);if(L.length===2)break}
+  if(!L.length)return null;
+  const goal=L[0].hi+(nx&&nx.kg/o[n].kg>1.4&&!e.t?5:0),rpe=x=>x.sets.reduce((t,s)=>t+s.rpe,0)/x.sets.length;
+  const mis=x=>!o.length||x.sets.every(s=>s.n===n),min=x=>Math.min(...x.sets.map(s=>s.r)),hit=x=>mis(x)&&min(x)>=goal&&rpe(x)<=8;
+  if(!mis(L[0]))return{pct:0,r:0,goal,ses:0,nx};
+  const ses=hit(L[0])?(L[1]&&hit(L[1])?2:1):0,r=min(L[0]);
+  return{pct:ses===2?1:ses===1?.75:Math.min(.5,.5*r/goal),r,goal,ses,nx};
+}

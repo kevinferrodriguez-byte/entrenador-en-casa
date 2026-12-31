@@ -6,6 +6,8 @@ App web en español, pensada para celular, que arma una rutina semanal con un se
 - Discos exactos por lado, solo con combinaciones posibles
 - Versión más fácil, más difícil y cambio de ejercicio
 - Calentamiento, estiramiento y temporizador de descanso
+- Figura 3D animada con los músculos que trabaja cada ejercicio
+- Racha con días de descanso protegidos, logros y récords personales
 - Registro de peso, repeticiones y esfuerzo, con sugerencias de carga
 
 ## Ejecutar en tu computador
@@ -28,6 +30,7 @@ streamlit run streamlit_app.py
 | `streamlit_app.py` | Une y muestra la app |
 | `app/data.js` | Ejercicios, calentamiento y plantillas semanales |
 | `app/logic.js` | Cargas, rutina y progresión |
+| `app/cuerpo.js` | Figura 3D y músculos de cada ejercicio (three.js) |
 | `app/app.js` | Pantallas, temporizadores y guardado |
 | `app/index.html` | Formulario y estilos |
 | `tests/test_logica.js` | Pruebas: `node tests/test_logica.js` |
