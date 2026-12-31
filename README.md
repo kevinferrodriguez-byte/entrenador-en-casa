@@ -58,3 +58,5 @@ El perfil y el historial se guardan solo en el navegador de cada persona. Si bor
 ## Aviso
 
 Guía general creada con inteligencia artificial. No reemplaza a un entrenador ni a un profesional de la salud.
+
+
