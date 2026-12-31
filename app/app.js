@@ -4,7 +4,7 @@ const WD=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],WL=['domingo','lunes','ma
 const VN={'-1':'fa','1':'di'},mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 let TM=TEMAS.verde;
-function tema(p){TM=temaDe(p);const r=document.documentElement.style;for(const[k,v]of Object.entries({g:'g',gd:'gd',gt:'gt',m:'m',mp:'p',ms:'s',ln:'ln',bg:'bg',pan:'pan',pan2:'pan2',mut:'mut'}))r.setProperty('--'+k,TM[v]);if(B3.ok)B3.tema(TM,p?.sexo==='m')}
+function tema(p){TM=temaDe(p);const r=document.documentElement.style;for(const[k,v]of Object.entries({g:'g',gd:'gd',gt:'gt',m:'m',mp:'p',ms:'s',ln:'ln',bg:'bg',pan:'pan',pan2:'pan2',mut:'mut'}))r.setProperty('--'+k,TM[v]);$('tc').content=TM.bg;if(B3.ok)B3.tema(TM,p?.sexo==='m')}
 /* ---------- Dibujos ---------- */
 function mid(a,b,l,sg){const x=b[0]-a[0],y=b[1]-a[1],d=Math.max(1,Math.hypot(x,y)),h=Math.sqrt(Math.max(0,l*l-d*d/4));return[(a[0]+b[0])/2+sg*h*y/d,(a[1]+b[1])/2-sg*h*x/d]}
 const mir=p=>[200-p[0],p[1]];
@@ -140,7 +140,7 @@ const doy=t=>{const d=new Date(t);return`${WL[d.getDay()]} ${d.getDate()}/${d.ge
 const itemRow=(it,di,ii)=>{const e=byId[it.id],s=sch(e),o=opts(e.eq,S.p)[load(e,it.v)];return`<button class="it" data-a="det" data-d="${di}" data-i="${ii}">${th(e)}<div><b>${it.v?e[VN[it.v]][0]+' · ':''}${e.n}</b><span class="mut sm">${s.sets} × ${uni(e,s)} · ${o?EQ[e.eq]+' '+kg(o.kg)+(e.eq==='db2'?' c/u':''):'Sin peso'}</span></div></button>`};
 function go(t){tab=t;render();scrollTo(0,0)}
 function render(){
-  if(tab!=='perfil')tema(S.p);
+  if(tab!=='perfil')tema(S.p);despierta();inst();
   anim&&cancelAnimationFrame(anim);anim=0;
   if(!S.p&&tab!=='perfil'&&tab!=='clases')tab='perfil';if(tab!=='clases')$('v-clases').replaceChildren();
   const ses=tab==='hoy'&&D;
@@ -154,7 +154,7 @@ function vHoy(){
   const f=byId[d.items[0].id],n=load(f,d.items[0].v),o=opts(f.eq,S.p)[n];
   $('v-hoy').innerHTML=`${rachaHtml()}<p class="mut" style="margin:0">${done?'Ya entrenaste hoy. Descansa: tu próxima sesión es esta.':is?`Hoy es ${WL[t]}, día de entrenamiento.`:`Hoy es ${WL[t]}, día de descanso. Camina o estira; tu próxima sesión es esta.`}</p>
   <div class="hero"><h1>${d.name}</h1><p style="font-weight:600;margin:6px 0 10px">Sesión ${i+1} de ${S.days.length} · unos ${mins(d)} min · ${d.items.length} ejercicios</p>${rig(f.eq,n,1)}<p style="font-weight:600;margin:6px 0 14px">Empiezas con ${f.n.toLowerCase()}: ${o?EQ[f.eq].toLowerCase()+' de '+kg(o.kg)+(f.eq==='db2'?' cada una':'')+', '+plate(f.eq,o).toLowerCase():'sin peso'}.</p><button class="go" data-a="ask">Empezar sesión</button></div>
-  ${sonando?'':`<div class="row" style="margin-top:14px"><button data-a="mplay" style="flex:2">Poner música: ${esc(pista().n)}</button><button class="ln" data-a="music">Elegir otra</button></div>`}
+  ${WEB&&!puesta()&&!S.ni?`<div class="tip"><b>Instálala en tu celular</b> para abrirla con un ícono y usarla sin internet.<div class="row" style="margin-top:10px"><button data-a="inst">Instalar</button><button class="ln" data-a="noinst">Ahora no</button></div></div>`:''}${sonando?'':`<div class="row" style="margin-top:14px"><button data-a="mplay" style="flex:2">Poner música: ${esc(pista().n)}</button><button class="ln" data-a="music">Elegir otra</button></div>`}
   ${adapt(S.p,S.start)?'<div class="tip">Primeras dos semanas: 2 series por ejercicio. La sesión es más corta a propósito, para que músculos y articulaciones se adapten.</div>':''}
   ${S.p.flex==null&&S.p.sent==null&&S.p.plan==null?'<div class="note">Aún no has hecho la prueba inicial. <button data-a="tab" data-v="perfil" style="margin-top:8px;width:100%">Hacer la prueba</button></div>':''}
   ${H.length-(S.bk||0)>=5?`<div class="note">Tienes ${H.length-(S.bk||0)} sesiones sin respaldo. Tus datos viven solo en este navegador.<button data-a="bk1" style="margin-top:8px;width:100%">Descargar copia</button></div>`:''}${S.p.edad<18?'<div class="note">Si tienes menos de 18 años, entrena con un adulto presente.</div>':''}
@@ -178,11 +178,25 @@ function callar(){sonando=null;$('mf').replaceChildren();$('mus').hidden=true;do
 addEventListener('visibilitychange',()=>{if(!document.hidden&&volver){volver=false;if(sonando)sonar()}});
 function musDlg(err){
   const c=$('dlg'),L=lista(),k=pista().k;
-  c.innerHTML=`<h2>Música para entrenar</h2>${[...new Set(L.map(x=>x.g))].map(g=>`<h3 style="margin:18px 0 0">${g}</h3>${L.filter(x=>x.g===g).map(x=>`<div class="row" style="flex-wrap:nowrap;align-items:center"><button class="it ${x.k===k?'on':''}" data-a="mpick" data-v="${esc(x.k)}"><div><b>${esc(x.n)}</b><span class="mut sm">${esc(x.c)}</span></div></button>${g==='Tuyas'?`<button class="ln" data-a="mdel" data-v="${esc(x.k)}" style="flex:none" aria-label="Quitar ${esc(x.n)}">✕</button>`:''}</div>`).join('')}`).join('')}
+  c.innerHTML=`<h2>Música para entrenar</h2>${sinRed()}${[...new Set(L.map(x=>x.g))].map(g=>`<h3 style="margin:18px 0 0">${g}</h3>${L.filter(x=>x.g===g).map(x=>`<div class="row" style="flex-wrap:nowrap;align-items:center"><button class="it ${x.k===k?'on':''}" data-a="mpick" data-v="${esc(x.k)}"><div><b>${esc(x.n)}</b><span class="mut sm">${esc(x.c)}</span></div></button>${g==='Tuyas'?`<button class="ln" data-a="mdel" data-v="${esc(x.k)}" style="flex:none" aria-label="Quitar ${esc(x.n)}">✕</button>`:''}</div>`).join('')}`).join('')}
   <h3 style="margin:22px 0 0">Usar mi propia playlist</h3><label class="f"><span class="sm mut" style="font-weight:500">En Spotify: Compartir, Copiar enlace. Debe ser pública.</span><input id="mlink" type="url" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/playlist/…"></label>${err?`<p class="stop" role="alert">${err}</p>`:''}<button data-a="madd" style="width:100%;margin-top:8px">Agregar y reproducir</button>
   <h3 style="margin:22px 0 6px">Canciones completas</h3><p class="sm mut">Sin sesión, Spotify solo reproduce fragmentos. Inicia sesión en este mismo navegador y vuelve aquí. La contraseña la escribes en Spotify; esta app no la ve.</p><a class="bt" data-a="mlog" href="https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F" target="_blank" rel="noopener">Iniciar sesión en Spotify</a><a class="bt" style="margin-top:8px" href="https://open.spotify.com/${esc(k)}" target="_blank" rel="noopener">Abrir en la app de Spotify</a><p class="sm mut">Si siguen saliendo fragmentos, tu navegador bloquea las cookies de Spotify: ábrela en su app y deja esta pantalla para la rutina. Algunas canciones tienen letra explícita.</p><button class="ln" data-a="shut" style="width:100%">Cerrar</button>`;
   if(!c.open)c.showModal();if(!err)c.scrollTop=0;else $('mlink').focus();
 }
+// Instalación (solo en la versión web; dentro de Streamlit no aplica)
+const WEB=/^http/.test(location.protocol),puesta=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+let pedir=null;
+const pasos=ios?'<ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li><li>Elige <b>Agregar a inicio</b> y confirma.</li><li>Abre la app desde el ícono nuevo y llena ahí tu perfil: en iPhone no comparte datos con Safari.</li></ol>':'<ol><li>Abre el menú del navegador (los tres puntos).</li><li>Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li></ol>';
+function inst(){const b=$('inst');b.hidden=!WEB||puesta();if(!b.hidden)b.innerHTML=`<h3>Instalar en tu celular</h3><p class="sm mut">Abre como una app, a pantalla completa y sin internet.</p>${pedir?'<button class="go" data-a="inst">Instalar app</button>':pasos}`}
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();pedir=ev;inst();if(tab==='hoy'&&!D&&S.p)render()});
+addEventListener('appinstalled',()=>{pedir=null;$('inst').hidden=true;if(tab==='hoy'&&!D&&S.p)render()});
+if(WEB){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+// Pantalla encendida mientras hay una sesión abierta
+let luz=null,pidiendo=false;
+async function despierta(){try{if(D&&!document.hidden&&!luz&&!pidiendo&&navigator.wakeLock){pidiendo=true;luz=await navigator.wakeLock.request('screen');luz.addEventListener('release',()=>luz=null);if(!D)luz?.release()}else if(!D&&luz)await luz.release()}catch{}pidiendo=false}
+addEventListener('visibilitychange',despierta);
+const sinRed=()=>navigator.onLine===false?'<div class="note">No tienes internet. Los videos y la música necesitan conexión; tu rutina funciona sin ella.</div>':'';
+for(const n of['online','offline'])addEventListener(n,()=>{if(tab==='clases'&&!document.querySelector('.vp iframe'))vCla()});
 // Pregunta del día
 function askDlg(){
   const d=S.days[S.next%S.days.length],c=$('dlg');
@@ -200,7 +214,7 @@ let ck='pilates',cf=0;
 const hechaHoy=id=>H.some(s=>s.cls===id&&dayKey(s.ts)===dayKey(Date.now()));
 function vCla(){
   const c=CLASES[ck],L=c.v.filter(v=>!cf||(cf===20?v.min<=20:v.min>20)),p=S.p||{les:[],med:[]};
-  $('v-clases').innerHTML=`<h1>Clases en video</h1><div class="seg two2" role="group" aria-label="Tipo de clase">${Object.entries(CLASES).map(([k,x])=>`<button data-a="ck" data-v="${k}" aria-pressed="${k===ck}">${x.n}</button>`).join('')}</div><p>${c.d}</p><p class="sm mut">Necesitas: ${c.usa.toLowerCase()}.</p>
+  $('v-clases').innerHTML=`<h1>Clases en video</h1>${sinRed()}<div class="seg two2" role="group" aria-label="Tipo de clase">${Object.entries(CLASES).map(([k,x])=>`<button data-a="ck" data-v="${k}" aria-pressed="${k===ck}">${x.n}</button>`).join('')}</div><p>${c.d}</p><p class="sm mut">Necesitas: ${c.usa.toLowerCase()}.</p>
   ${p.les.length||p.med.length?`<div class="note">Marcaste lesiones o condiciones de salud. No puedo adaptar los videos: omite lo que te cause molestia${p.med.length?' y consulta a tu médico antes de seguirlos':''}.</div>`:''}
   <div class="seg" role="group" aria-label="Duración">${[[0,'Todas'],[20,'Hasta 20 min'],[21,'Más de 20']].map(([v,t])=>`<button data-a="cf" data-v="${v}" aria-pressed="${cf===v}">${t}</button>`).join('')}</div>
   ${L.map(v=>`<article class="vd"><button class="vp" data-a="vid" data-v="${v.id}" aria-label="Reproducir ${v.t}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="32" fill="#000b"/><path d="M27 21v26l21-13z" fill="#fff"/></svg></button><div><h3>${v.t}</h3><p class="sm mut" style="margin:4px 0 10px">${v.min} min · ${v.l} · ${v.f}<br>Canal: ${v.c}${v.x?'<br>'+v.x:''}</p><div class="row"><button data-a="hecha" data-v="${v.id}" ${hechaHoy(v.id)||!S.p?'disabled':''}>${hechaHoy(v.id)?'Hecha hoy ✓':'Ya la hice'}</button><a class="bt" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Ver en YouTube</a></div></div></article>`).join('')}
@@ -307,6 +321,7 @@ const ask=(t,m,y,a)=>{$('dlg').innerHTML=`<h2>${t}</h2><p>${m}</p><div class="ro
 const perm=(it)=>{if(!D)return;const x=S.days[D.d]?.items[D.k];if(x){x.id=it.id;x.v=it.v}};
 const upd=()=>{loc();D?vSes():render()};
 const A={
+  async inst(){if(pedir){const p=pedir;pedir=null;p.prompt();await p.userChoice.catch(()=>{});inst()}else{$('dlg').innerHTML=`<h2>Instalar la app</h2>${pasos}<button class="go" data-a="shut">Entendido</button>`;$('dlg').showModal()}},noinst(){S.ni=1;save();render()},
   music(){musDlg()},mplay(){sonar();render()},moff(){callar();if(tab==='hoy'&&!D)render()},mmin(b){b.textContent=$('mus').classList.toggle('min')?'Mostrar':'Ocultar'},mlog(){volver=true},
   mpick(b){S.mus={...S.mus,k:b.dataset.v};save();shut();sonar();if(!D)render()},
   mdel(b){S.mus.own=S.mus.own.filter(x=>x.k!==b.dataset.v);if(S.mus.k===b.dataset.v){delete S.mus.k;if(sonando===b.dataset.v)callar()}save();musDlg()},

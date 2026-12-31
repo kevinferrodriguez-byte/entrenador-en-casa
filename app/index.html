@@ -2,18 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi entrenador en casa</title>
 <meta name="description" content="App de entrenamiento en casa en español, pensada para celular. Crea una rutina semanal con mancuernas, barra y pesa rusa ajustables, indica qué discos poner, guía cada serie con temporizador de descanso y guarda el historial. Diseño negro con verde. También: rutina de gimnasio, entrenador personal, registro de pesas, workout tracker.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">
+<!--web--><link rel="stylesheet" href="fuentes.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="iconos/icono-192.png"><link rel="apple-touch-icon" href="iconos/icono-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Entrenador"><meta name="apple-mobile-web-app-status-bar-style" content="black"><!--/web-->
+<meta name="theme-color" id="tc" content="#0a0c0a">
 <style>
-:root{--bg:#0a0c0a;--pan:#161a16;--pan2:#222822;--ink:#f3f6f2;--mut:#a9b3a8;--g:#22d34b;--gd:#0f3a1b;--warn:#ffc94d;--bad:#ff8a75;--gt:#d2f8da;--m:#14a336;--mp:#16c443;--ms:#7ccf90;--ln:#3b453b;--pie:44px}
+:root{--bg:#0a0c0a;--pan:#161a16;--pan2:#222822;--ink:#f3f6f2;--mut:#a9b3a8;--g:#22d34b;--gd:#0f3a1b;--warn:#ffc94d;--bad:#ff8a75;--gt:#d2f8da;--m:#14a336;--mp:#16c443;--ms:#7ccf90;--ln:#3b453b;--pie:6px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{color-scheme:dark;background:var(--bg);scrollbar-color:var(--ln) var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
 h1,h2,h3{font-family:'Saira Condensed',Saira,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:36px}h2{font-size:26px}h3{font-size:20px}p{margin:8px 0}
-main{max-width:640px;margin:auto;padding:20px 16px 190px}
+main{max-width:640px;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 190px}
 .mut{color:var(--mut)}small,.sm{font-size:14px}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:12px;background:var(--pan2);padding:10px 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
@@ -88,6 +89,7 @@ label.f input:focus,label.f select:focus,textarea:focus{border-color:var(--g);ou
 <button class="go" id="crear" style="margin-top:20px">Crear mi rutina</button>
 </form>
 <p class="sm mut" id="sync" style="margin-top:20px"></p>
+<div class="pan" id="inst" hidden></div>
 <div class="pan"><h3>Copia de seguridad</h3><p class="sm mut">Tus datos quedan solo en este navegador. Descarga una copia de vez en cuando, o para pasarte a otro celular.</p><div class="row"><button type="button" id="bex">Descargar copia</button><button type="button" id="bim">Cargar copia</button></div><input type="file" id="bfi" accept=".json,application/json" aria-label="Archivo de copia" hidden><p id="bms" class="sm" role="status"></p></div>
 <p class="sm mut">Guía general creada con inteligencia artificial. No reemplaza a un entrenador presencial ni a un profesional de la salud.</p>
 </section>

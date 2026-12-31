@@ -1,4 +1,5 @@
 """Mi entrenador en casa: envuelve la app web (carpeta app/) en Streamlit."""
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -15,6 +16,13 @@ def armar_pagina() -> str:
         html = html.replace(
             f'<script src="{nombre}"></script>', f"<script>\n{codigo}\n</script>"
         )
+    # Lo propio de la versión instalable no aplica dentro de Streamlit
+    fuentes = (
+        '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:'
+        'wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">'
+        "<style>:root{--pie:44px!important}</style>"  # deja libre el botón "Manage app"
+    )
+    html = re.sub(r"<!--web-->.*?<!--/web-->", lambda _: fuentes, html, flags=re.S)
     return html
 
 

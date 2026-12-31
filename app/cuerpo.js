@@ -12,7 +12,7 @@ const mus=(id,k)=>MAP[id][k].split(' ').filter(Boolean);
 const B3={ok:false,load:null};
 {
 const PRONE=['flexSilla','flex','escalador','plancha','birddog','patadaG'],BACK=['dorsal','trapecio','isquio','gluteo','triceps','lumbar','hombroP','gemelo'],JUNTAS=['triceps','pullover'];
-const SRC='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const SRC=/^http/.test(location.protocol)?'vendor/three.min.js':'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 let fem=false,ring,mono;let R,S,C,G,parts={},mats={},gear,scene={},raf=0,cur=null,yaw=.6,pit=.22,drag=null,playing=true,t0=0,tp=0,host=null;
 B3.start=()=>B3.load||(B3.load=new Promise((ok,no)=>{const s=document.createElement('script');s.src=SRC;s.onload=()=>{try{init();B3.ok=true;ok()}catch(e){no(e)}};s.onerror=no;document.head.append(s)}));
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);

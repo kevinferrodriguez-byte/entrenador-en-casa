@@ -21,6 +21,14 @@ pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
+## Publicar la versión instalable (GitHub Pages)
+
+1. En el repositorio: **Settings > Pages**.
+2. En *Source* elige **Deploy from a branch**, rama `main`, carpeta `/ (root)`, y guarda.
+3. En uno o dos minutos queda en `https://<usuario>.github.io/entrenador-en-casa/`.
+
+Se instala desde el navegador y funciona sin internet, salvo videos y música. Los datos no se comparten con la versión de Streamlit: usa **Perfil > Copia de seguridad** para pasarlos.
+
 ## Publicar en Streamlit Community Cloud
 
 1. Entra a https://share.streamlit.io con tu cuenta de GitHub.
@@ -32,6 +40,8 @@ streamlit run streamlit_app.py
 | Archivo | Contenido |
 |---|---|
 | `streamlit_app.py` | Une y muestra la app |
+| `index.html` | Entrada para GitHub Pages |
+| `app/sw.js`, `app/manifest.webmanifest` | Instalación y uso sin internet |
 | `app/data.js` | Ejercicios, calentamiento y plantillas semanales |
 | `app/logic.js` | Cargas, rutina y progresión |
 | `app/clases.js` | Videos de pilates y barré, y colores |
