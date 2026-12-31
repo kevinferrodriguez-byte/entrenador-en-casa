@@ -1,4 +1,4 @@
-const DEF={edad:null,sexo:'x',est:null,peso:null,nivel:1,obj:'mixto',dias:[1,2,4,5,6],min:60,flex:null,sent:null,plan:null,les:[],med:[],ok:false,nota:'',mat:true,silla:true,discos:8,disco:2.5,barra:2,barraL:4,kbB:2,lado:3,kbMax:4};
+const DEF={enf:'auto',color:'auto',edad:null,sexo:'x',est:null,peso:null,nivel:1,obj:'mixto',dias:[1,2,4,5,6],min:60,flex:null,sent:null,plan:null,les:[],med:[],ok:false,nota:'',mat:true,silla:true,discos:8,disco:2.5,barra:2,barraL:4,kbB:2,lado:3,kbMax:4};
 const MED=[['pecho','Dolor en el pecho, mareos o desmayos'],['corazon','Enfermedad del corazón o pulmonar'],['presion','Presión arterial alta'],['diabetes','Diabetes'],['embarazo','Embarazo o posparto reciente'],['cirugia','Cirugía o lesión en los últimos 6 meses']];
 const LES=[['rodilla','Rodilla'],['espalda','Espalda baja'],['hombro','Hombro'],['muneca','Muñeca'],['codo','Codo'],['cuello','Cuello'],['cadera','Cadera'],['tobillo','Tobillo']];
 const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
@@ -33,24 +33,33 @@ function scheme(e,p,first){
 }
 const adapt=(p,start,now=Date.now())=>p.nivel===1&&now-start<14*864e5;
 const secs=(e,s)=>s.sets*((e.t?s.hi:s.hi*3.5)*(e.uni?2:1)+s.rest)+50;
-function build(p){
-  const used={},gone=new Set();
-  const days=SLOTS[p.dias.length].map(([name,z,sl],i)=>{
-    const here=[];let left=(p.min-12)*60;
-    sl.split(' ').forEach(fam=>{
-      let c=EX.filter(e=>e.fam===fam&&allowed(e,p)&&!here.includes(e.id));
-      if(!c.length){if(!EX.some(e=>e.fam===fam&&allowed(e,p)))gone.add(fam);return}
-      c.sort((a,b)=>(used[a.id]||0)-(used[b.id]||0));
-      const e=c[0],t=secs(e,scheme(e,p));
-      if(left-t<0&&here.length>=3)return;
-      left-=t;here.push(e.id);used[e.id]=(used[e.id]||0)+1;
-    });
-    const last=x=>byId[x].fam==='cardio'?2:byId[x].fam==='core'?1:0;
-    here.sort((a,b)=>last(a)-last(b));
-    return{name,z,wd:p.dias[i],items:here.map(id=>({id,v:0}))};
+const enfasis=p=>p.enf==='auto'||!p.enf?({m:'gluteo',h:'torso'}[p.sexo]||'equil'):p.enf;
+// Llena una sesión con familias de ejercicios hasta completar el tiempo
+function llenar(sl,p,used,gone){
+  const here=[],en=enfasis(p),n=(e)=>(used[e.id]||0)-(e.enf===en?.5:0)+(e.enf&&e.enf!==en?.5:0);let left=(p.min-12)*60;
+  sl.split(' ').forEach(fam=>{
+    const c=EX.filter(e=>e.fam===fam&&allowed(e,p)&&!here.includes(e.id));
+    if(!c.length){if(gone&&!EX.some(e=>e.fam===fam&&allowed(e,p)))gone.add(fam);return}
+    c.sort((a,b)=>n(a)-n(b));
+    const e=c[0],t=secs(e,scheme(e,p));
+    if(left-t<0&&here.length>=3)return;
+    left-=t;here.push(e.id);used[e.id]=(used[e.id]||0)+1;
   });
+  const last=x=>byId[x].fam==='cardio'?2:byId[x].fam==='core'?1:0;
+  return here.sort((a,b)=>last(a)-last(b)).map(id=>({id,v:0}));
+}
+function build(p){
+  const used={},gone=new Set(),T=SLOTS[enfasis(p)]||SLOTS;
+  const days=T[p.dias.length].map(([name,z,sl],i)=>({name,z,wd:p.dias[i],items:llenar(sl,p,used,gone)}));
   return{days,gone:[...gone]};
 }
+// Sesión a pedido: evita repetir los ejercicios de las últimas dos veces
+function porGrupo(g,p,H){
+  const[name,z,sl]=GRUPOS[g],used={};H.slice(0,2).forEach(s=>s.ex.forEach(x=>used[x.id]=(used[x.id]||0)+1));
+  return{name:'Día de '+name.toLowerCase(),z,items:llenar(sl,p,used)};
+}
+// Grupo trabajado hace menos de 48 horas
+const reciente=(g,H,now=Date.now())=>H.some(s=>now-s.ts<48*36e5&&s.ex.some(x=>MAP[x.id]&&MAP[x.id][0].split(' ').some(m=>GRUPOS[g][3].includes(m))));
 const swaps=(id,day,p)=>{const e=byId[id],h=day.items.map(x=>x.id);
   return EX.filter(x=>x.id!==id&&!h.includes(x.id)&&allowed(x,p)&&x.pat===e.pat).sort((a,b)=>(b.fam===e.fam)-(a.fam===e.fam)).slice(0,6)};
 // Doble progresión: primero repeticiones, luego carga. H va de más reciente a más antigua
@@ -100,7 +109,7 @@ function records(s,antes){
 function logros(H,meta){
   const r=racha(H,meta),n=H.length,k=H.reduce((t,s)=>t+vol(s),0),pats=new Set(H.flatMap(s=>s.ex.map(x=>byId[x.id]?.pat))).size;
   let rec=0;for(let i=0;i<H.length;i++)rec+=records(H[i],H.slice(i+1)).length;
-  return[['Primera sesión',n,1],['Cuerpo completo: 5 movimientos',pats,5],['Racha de 5 días',r.mejor,5],['10 sesiones',n,10],['Racha de 15 días',r.mejor,15],['5 récords personales',rec,5],['10.000 kg movidos',k,1e4],['25 sesiones',n,25],['Racha de 30 días',r.mejor,30],['50 sesiones',n,50],['100.000 kg movidos',k,1e5],['100 sesiones',n,100]].map(([t,v,g])=>({t,v:Math.min(v,g),g,ok:v>=g}));
+  return[['Primera sesión',n,1],['Cuerpo completo: 5 movimientos',pats,5],['Racha de 5 días',r.mejor,5],['10 sesiones',n,10],['Racha de 15 días',r.mejor,15],['5 récords personales',rec,5],['10.000 kg movidos',k,1e4],['25 sesiones',n,25],['Racha de 30 días',r.mejor,30],['50 sesiones',n,50],['100.000 kg movidos',k,1e5],['100 sesiones',n,100],['Primera clase de pilates o barré',H.filter(s=>s.cls).length,1],['10 clases en video',H.filter(s=>s.cls).length,10]].map(([t,v,g])=>({t,v:Math.min(v,g),g,ok:v>=g}));
 }
 // Avance hacia la próxima carga: 0 a 1
 function avance(e,v,n,p,H){

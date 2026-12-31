@@ -7,9 +7,9 @@
 <meta name="description" content="App de entrenamiento en casa en español, pensada para celular. Crea una rutina semanal con mancuernas, barra y pesa rusa ajustables, indica qué discos poner, guía cada serie con temporizador de descanso y guarda el historial. Diseño negro con verde. También: rutina de gimnasio, entrenador personal, registro de pesas, workout tracker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">
 <style>
-:root{--bg:#0a0c0a;--pan:#161a16;--pan2:#222822;--ink:#f3f6f2;--mut:#a9b3a8;--g:#22d34b;--gd:#0f3a1b;--warn:#ffc94d;--bad:#ff8a75;--pie:44px}
+:root{--bg:#0a0c0a;--pan:#161a16;--pan2:#222822;--ink:#f3f6f2;--mut:#a9b3a8;--g:#22d34b;--gd:#0f3a1b;--warn:#ffc94d;--bad:#ff8a75;--gt:#d2f8da;--m:#14a336;--mp:#16c443;--ms:#7ccf90;--ln:#3b453b;--pie:44px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}html{color-scheme:dark;background:var(--bg);scrollbar-color:#3b453b var(--bg)}
+html,body{height:100%}html{color-scheme:dark;background:var(--bg);scrollbar-color:var(--ln) var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
 h1,h2,h3{font-family:'Saira Condensed',Saira,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:36px}h2{font-size:26px}h3{font-size:20px}p{margin:8px 0}
@@ -18,16 +18,16 @@ main{max-width:640px;margin:auto;padding:20px 16px 190px}
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:48px;border:0;border-radius:12px;background:var(--pan2);padding:10px 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
 button.go{background:var(--g);color:#04140a;width:100%;min-height:60px;font-size:19px}
-button.ln{background:none;border:2px solid #3b453b}
+button.ln{background:none;border:2px solid var(--ln)}
 button:disabled{opacity:.45}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
 .pan{background:var(--pan);border-radius:16px;padding:16px;margin:14px 0}
 .note{background:#2c2407;color:#ffe3a0;border-radius:12px;padding:12px 14px;margin:12px 0}
 .stop{background:#3b140d;color:#ffd2c8;border-radius:12px;padding:12px 14px;margin:12px 0}
-.tip{background:var(--gd);color:#d2f8da;border-radius:12px;padding:12px 14px;margin:12px 0}
-nav{position:fixed;inset:auto 0 0;background:#0f120f;border-top:1px solid #2a312a;display:flex;justify-content:center;padding:6px 8px calc(var(--pie,6px) + env(safe-area-inset-bottom,0px));z-index:5}
-nav button{flex:1;max-width:160px;background:none;color:var(--mut);padding:8px 4px;font-size:15px}
+.tip{background:var(--gd);color:var(--gt);border-radius:12px;padding:12px 14px;margin:12px 0}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--pan2);display:flex;justify-content:center;padding:6px 8px calc(var(--pie,6px) + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:140px;background:none;color:var(--mut);padding:8px 2px;font-size:14px}
 nav button[aria-current=page]{color:#04140a;background:var(--g)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -36,6 +36,7 @@ nav button[aria-current=page]{color:#04140a;background:var(--g)}
 <main>
 <section id="v-hoy" hidden></section>
 <section id="v-semana" hidden></section>
+<section id="v-clases" hidden></section>
 <section id="v-progreso" hidden></section>
 <section id="v-ses" hidden></section>
 
@@ -61,6 +62,9 @@ label.f input:focus,label.f select:focus,textarea:focus{border-color:var(--g);ou
 <label class="f">Nivel<select id="nivel"><option value="1">Principiante</option><option value="2">Intermedio</option><option value="3">Avanzado</option></select></label>
 <label class="f">Minutos por sesión<select id="min"><option>20</option><option>30</option><option>45</option><option>60</option><option>75</option></select></label></div>
 <label class="f">Objetivo<select id="obj"><option value="mixto">Todo: músculo, fuerza y menos grasa</option><option value="musculo">Ganar músculo</option><option value="grasa">Perder grasa</option><option value="fuerza">Fuerza</option><option value="tonificar">Tonificar</option></select></label>
+<div class="two"><label class="f">Énfasis<select id="enf"><option value="auto">Según mi perfil</option><option value="equil">Equilibrado</option><option value="gluteo">Glúteos y piernas</option><option value="torso">Torso y brazos</option></select></label>
+<label class="f">Color<select id="color"><option value="auto">Según mi perfil</option><option value="verde">Verde</option><option value="fucsia">Fucsia</option><option value="lila">Lila</option><option value="turquesa">Turquesa</option></select></label></div>
+<p class="sm mut">Según tu perfil: mujer, más glúteos y piernas; hombre, más torso y brazos. Es un punto de partida: todos los ejercicios sirven para cualquier persona.</p>
 <p style="margin:16px 0 0;font-weight:600">Días de entrenamiento (de 1 a 6)</p><div class="ch dias" id="dias"></div></fieldset>
 <fieldset><legend>Prueba inicial</legend><p class="mut">Hazla después de calentar. Si la dejas en blanco, empiezas con cargas más bajas. Para apenas pierdas la técnica.</p>
 <label class="f">Flexiones seguidas<input id="flex" type="number" inputmode="numeric" min="0" max="150" placeholder="Sin hacer"></label>
@@ -94,37 +98,45 @@ label.f input:focus,label.f select:focus,textarea:focus{border-color:var(--g);ou
 .fig{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fig.uno{grid-template-columns:1fr;max-width:300px;margin:auto}.fig figure{margin:0;background:#e9efe7;border-radius:14px;color:#0a0c0a;text-align:center;padding:4px 0 8px;font-weight:600;font-size:14px}.fig svg{display:block;width:100%}
 .hero{background:var(--g);color:#04140a;margin:16px -16px 0;padding:20px 16px 22px}.hero .go{background:#0a0c0a;color:#fff}.hero h1{font-size:44px}
 
-.v3{position:relative;height:min(330px,44vh);min-height:250px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2c352c,#151a15 75%)}.v3 .fig{height:100%;align-items:center}
+.v3{position:relative;height:min(330px,44vh);min-height:250px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,var(--ln),var(--pan) 78%)}.v3 .fig{height:100%;align-items:center}
 .v3b{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.v3b button{padding:6px 2px;font-size:14px;min-height:44px}
-.lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0;font-size:14px}.lg span{display:flex;align-items:center;gap:6px}.lg i{width:12px;height:12px;border-radius:50%;background:#16c443}.lg .s{background:#7ccf90}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0;font-size:14px}.lg span{display:flex;align-items:center;gap:6px}.lg i{width:12px;height:12px;border-radius:50%;background:var(--mp)}.lg .s{background:var(--ms)}
 .rch{display:flex;align-items:center;gap:14px;margin-bottom:16px}.rch svg{width:52px;height:62px;flex:none}.rch b{font:700 40px/1 'Saira Condensed',Saira,sans-serif;display:block}
-.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px}.wk i{display:grid;place-items:center;margin:4px auto 0;width:34px;height:34px;border-radius:50%;border:2px solid #3b453b;font-style:normal;font-weight:700}.wk .p{border-color:var(--g)}.wk .d{background:var(--g);border-color:var(--g);color:#04140a}.wk .h{color:var(--ink);font-weight:700}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px}.wk i{display:grid;place-items:center;margin:4px auto 0;width:34px;height:34px;border-radius:50%;border:2px solid var(--ln);font-style:normal;font-weight:700}.wk .p{border-color:var(--g)}.wk .d{background:var(--g);border-color:var(--g);color:#04140a}.wk .h{color:var(--ink);font-weight:700}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:13px;text-align:center}.cal span{padding:7px 0;border-radius:8px;background:var(--pan);color:var(--mut)}.cal .d{background:var(--g);color:#04140a;font-weight:700}.cal .f{opacity:.35}.cal .t{outline:2px solid #fff}.cal b{font-weight:500;color:var(--mut)}
 .lo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lo div{background:var(--pan);border-radius:12px;padding:12px;font-size:14px;line-height:1.3}.lo b{display:block;font-size:15px}.lo .ok{background:var(--gd)}.mt{display:block;height:8px;border-radius:4px;background:var(--pan2);margin-top:8px;overflow:hidden}.mt i{display:block;height:100%;background:var(--g);border-radius:4px}
 .gr{position:relative}.gr svg{display:block;width:100%;height:150px}.gr .tt{position:absolute;top:0;background:#fff;color:#0a0c0a;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap}
-.it img{width:58px;height:58px;flex:none;border-radius:12px;background:#232a23}
-.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #2a312a;padding:12px 0;font-weight:500}
+.gd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.gd button{min-height:56px}
+.vd{background:var(--pan);border-radius:16px;overflow:hidden;margin:14px 0}.vd>div:last-child{padding:12px 16px 16px}.vp{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border-radius:0;background:var(--pan2);overflow:hidden}.vp img{width:100%;height:100%;object-fit:cover;display:block}.vp svg{position:absolute;inset:0;margin:auto;width:68px;height:68px}.vp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.two2{grid-template-columns:repeat(2,minmax(0,1fr))!important}a{color:var(--g)}a.bt{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px solid var(--ln);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;padding:6px 10px;text-align:center}
+.it.on b::after{content:' · elegida';color:var(--g)}
+#mus{position:fixed;left:0;right:0;bottom:var(--nav,100px);z-index:4;background:var(--pan);border-top:1px solid var(--ln);padding:4px 10px}.mb{display:flex;align-items:center;gap:6px;max-width:640px;margin:auto}.mb b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;padding-left:6px}.mb button{flex:none;min-height:44px;padding:6px 12px;font-size:14px;background:none}#mf{height:80px;max-width:640px;margin:2px auto 6px;overflow:hidden}#mf iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}#mus.min #mf{height:1px;margin:0 auto;opacity:0;pointer-events:none}body.mu main{padding-bottom:330px}
+.it img{width:58px;height:58px;flex:none;border-radius:12px;background:var(--pan2)}
+.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--pan2);padding:12px 0;font-weight:500}
 .it svg{width:58px;height:58px;flex:none;background:#e9efe7;border-radius:12px}.it b{display:block;font-size:17px;line-height:1.25}.it>div{flex:1}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.kv div{background:var(--pan);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut)}.kv b{display:block;font:700 24px/1.1 'Saira Condensed',Saira,sans-serif;color:var(--ink)}
-details{border-bottom:1px solid #2a312a}summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:18px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';font-size:26px;color:var(--g)}details[open]>summary::after{content:'–'}
+details{border-bottom:1px solid var(--pan2)}summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:18px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';font-size:26px;color:var(--g)}details[open]>summary::after{content:'–'}
 ol,ul{margin:0 0 14px;padding-left:22px}li{margin:6px 0}li::marker{color:var(--g);font-weight:700}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--pan);border-radius:14px;padding:4px;margin:12px 0}.seg button{padding:8px 4px;background:none;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#0a0c0a}
 .pro{display:flex;gap:4px;margin:10px 0 16px}.pro i{flex:1;height:7px;border-radius:4px;background:var(--pan2)}.pro .d{background:var(--g)}.pro .c{background:#fff}
 .stp{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:8px 0;text-align:center}.stp button{font-size:26px;padding:0;min-height:56px}.stp b{font:700 32px/1 'Saira Condensed',Saira,sans-serif;display:block}
 .rp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rp button{padding:0}.rp button[aria-pressed=true]{background:var(--g);color:#04140a}
 .set{display:flex;width:100%;justify-content:space-between;gap:8px;background:var(--gd);margin:6px 0;font-weight:500}
-#rest{position:fixed;inset:auto 0 0;z-index:8;background:#fff;color:#0a0c0a;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}#rest>div{max-width:640px;margin:auto}#rest b{font:700 54px/1 'Saira Condensed',Saira,sans-serif;font-variant-numeric:tabular-nums}#rest .tr{height:8px;background:#d9e0d8;border-radius:4px;overflow:hidden;margin:8px 0}#rest .tr i{display:block;height:100%;background:#12a336}#rest button{background:#e1e8df;padding:8px 6px}#rest button.go{background:#0a0c0a;color:#fff;min-height:52px}
+#rest{position:fixed;inset:auto 0 0;z-index:8;background:#fff;color:#0a0c0a;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}#rest>div{max-width:640px;margin:auto}#rest b{font:700 54px/1 'Saira Condensed',Saira,sans-serif;font-variant-numeric:tabular-nums}#rest .tr{height:8px;background:#d9e0d8;border-radius:4px;overflow:hidden;margin:8px 0}#rest .tr i{display:block;height:100%;background:var(--m)}#rest button{background:#e1e8df;padding:8px 6px}#rest button.go{background:#0a0c0a;color:#fff;min-height:52px}
 [hidden]{display:none!important}
 .big{font:700 96px/1 'Saira Condensed',Saira,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:12px 0}
 .hb{display:grid;grid-template-columns:86px minmax(0,1fr) 78px;gap:10px;align-items:center;margin:10px 0;font-size:15px}.hb i{display:block;height:18px;border-radius:4px;background:var(--g)}.hb span:last-child{text-align:right}
 dialog{border:0;border-radius:20px;background:var(--pan);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:86dvh;overflow:auto;padding:18px}dialog::backdrop{background:#000b}
-.chk{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--pan);margin:8px 0;font-weight:500;padding:12px 14px}.chk::before{content:'';flex:none;width:26px;height:26px;border:3px solid #58645a;border-radius:8px}.chk[aria-pressed=true]::before{background:var(--g);border-color:var(--g)}.chk[aria-pressed=true]{color:var(--mut)}.chk b{display:block}
+.chk{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--pan);margin:8px 0;font-weight:500;padding:12px 14px}.chk::before{content:'';flex:none;width:26px;height:26px;border:3px solid var(--mut);border-radius:8px}.chk[aria-pressed=true]::before{background:var(--g);border-color:var(--g)}.chk[aria-pressed=true]{color:var(--mut)}.chk b{display:block}
 </style>
 <div id="rest" role="timer" hidden></div>
-<nav id="nav"><button data-a="tab" data-v="hoy">Hoy</button><button data-a="tab" data-v="semana">Semana</button><button data-a="tab" data-v="progreso">Progreso</button><button data-a="tab" data-v="perfil">Perfil</button></nav>
+<aside id="mus" aria-label="Música" hidden><div class="mb"><b id="mn"></b><button data-a="music">Cambiar</button><button data-a="mmin" id="mm">Ocultar</button><button data-a="moff" aria-label="Quitar música">✕</button></div><div id="mf"></div></aside>
+<nav id="nav"><button data-a="tab" data-v="hoy">Hoy</button><button data-a="tab" data-v="semana">Semana</button><button data-a="tab" data-v="clases">Clases</button><button data-a="tab" data-v="progreso">Progreso</button><button data-a="tab" data-v="perfil">Perfil</button></nav>
 <dialog id="dlg"></dialog>
 <script src="data.js"></script>
 <script src="logic.js"></script>
+<script src="clases.js"></script>
+<script src="musica.js"></script>
 <script src="cuerpo.js"></script>
 <script src="app.js"></script>
 </body>

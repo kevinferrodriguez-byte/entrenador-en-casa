@@ -229,6 +229,30 @@ const EX=[
  er:['Inclinarse hacia el peso','Pasos largos','Encoger el hombro'],
  fa:['Más liviana','Baja un escalón de carga.'],di:['En línea recta','Un pie delante del otro.'],
  a:{h:[100,95],s:[100,43],f:[118,162],f2:[82,161],m:[102,91]},b:{h:[104,95],s:[104,43],f:[86,161],f2:[122,162],m:[106,91]},w:'h'},
+{id:'sumo',n:'Sentadilla sumo',eq:'kb',pat:'pierna',fam:'squat',k:.15,main:1,enf:'gluteo',mu:'Glúteos, aductores, cuádriceps',no:['rodilla','cadera'],
+ why:'La postura abierta reparte más trabajo a glúteos y cara interna del muslo.',
+ st:['Pies más anchos que los hombros, puntas hacia afuera.','Sujeta la pesa rusa entre las piernas con los brazos largos.','Baja recto, con las rodillas hacia las puntas de los pies.','Sube apretando glúteos.'],
+ er:['Juntar las rodillas','Inclinar el tronco adelante','Balancear la pesa'],
+ fa:['Sin peso y recorrido corto','Manos en la cintura, baja hasta donde controles.'],di:['Con pausa de 3 segundos','Quédate abajo 3 segundos.'],
+ a:{v:1,h:[100,100],s:[100,48],f:[134,164],m:[104,96],eb:1},b:{v:1,h:[100,130],s:[100,80],f:[134,164],m:[104,128],eb:1},w:'k'},
+{id:'patadaG',n:'Patada de glúteo en cuadrupedia',eq:'bw',pat:'cadera',fam:'glute',rep:[12,20],uni:1,enf:'gluteo',mu:'Glúteos, abdomen',need:'mat',no:['muneca'],
+ why:'Aísla el glúteo sin peso y sin cargar la espalda.',
+ st:['En cuatro apoyos, espalda plana y abdomen firme.','Con la rodilla doblada, empuja el talón hacia el techo.','Aprieta el glúteo 1 segundo.','Baja sin apoyar la rodilla del todo.'],
+ er:['Arquear la espalda','Girar la cadera','Usar impulso'],
+ fa:['Recorrido corto','Sube solo hasta alinear el muslo con la espalda.'],di:['Con pausa de 3 segundos','Sostén arriba 3 segundos.'],
+ a:{s:[66,120],h:[118,120],f:[151,161],f2:[151,161],m:[66,166],m2:[66,166],kb:-1},b:{s:[66,120],h:[118,120],f:[151,161],f2:[158,78],m:[66,166],m2:[66,166],kb:-1}},
+{id:'pressCer',n:'Press cerrado en el piso',eq:'db2',pat:'empuje',fam:'tri',k:.09,rep:[8,12],enf:'torso',mu:'Tríceps, pecho',need:'mat',no:['embarazo'],
+ why:'Permite cargar más el tríceps que las extensiones y cuida el codo.',
+ st:['Acuéstate con las palmas mirándose y las mancuernas juntas.','Codos pegados a las costillas.','Empuja hacia arriba hasta estirar los brazos.','Baja en 3 segundos hasta tocar el piso con el codo.'],
+ er:['Abrir los codos','Bajar rápido','Doblar las muñecas'],
+ fa:['Un brazo a la vez, más liviano','Alterna brazos.'],di:['Con pausa de 2 segundos','Codos quietos en el piso antes de subir.'],
+ a:{...LY,m:[68,136],eb:-1},b:{...LY,m:[62,111],eb:-1},w:'h'},
+{id:'encog',n:'Encogimientos de hombros',eq:'db2',pat:'tiron',fam:'trap',k:.15,rep:[10,15],enf:'torso',mu:'Trapecio, antebrazo',no:['cuello'],
+ why:'Fortalece el trapecio, que sostiene cuello y hombros.',
+ st:['De pie, mancuernas a los lados.','Sube los hombros hacia las orejas.','Pausa 1 segundo arriba.','Baja en 3 segundos.'],
+ er:['Girar los hombros','Adelantar la cabeza','Doblar los codos'],
+ fa:['Más liviano','Baja un escalón de carga.'],di:['Con pausa de 3 segundos','Sostén arriba 3 segundos.'],
+ a:{...ST,s:[100,45],m:[102,93]},b:{...ST,s:[100,37],m:[102,85]},w:'h'},
 ];
 const WARM={all:[['Marcha en el sitio','Sube rodillas y mueve los brazos.',60]],
 up:[['Círculos de brazos','Pequeños a grandes, adelante y atrás.',40],['Gato y camello','En cuatro apoyos, redondea y arquea despacio.',40],['Abrir y cerrar brazos','A la altura del pecho, junta omóplatos.',40],['Flexiones en la pared','Lentas, para activar pecho y hombros.',40]],
@@ -244,5 +268,23 @@ const SLOTS={
 4:[['Empuje y tirón A','up','pushH row pushV core pull2 tri curl'],['Pierna y cadera A','lo','squat hinge lunge core bridge calf'],['Empuje y tirón B','up','pushV row pushH core rear curl hombro'],['Pierna y cadera B','lo','hinge squat bridge core lunge cardio']],
 5:[['Empuje y core','up','pushH pushV pushH core hombro tri core'],['Pierna y cadera','lo','squat hinge lunge core bridge calf'],['Tirón y core','up','row row pull2 core rear curl core'],['Cadera y pierna','lo','hinge squat bridge core hinge calf'],['Cuerpo completo','mix','pushV row squat core curl tri cardio']],
 6:[['Empuje','up','pushH pushV pushH core hombro tri'],['Tirón','up','row row pull2 core rear curl'],['Pierna y cadera A','lo','squat hinge lunge core bridge calf'],['Empuje liviano','up','pushV pushH hombro core tri'],['Tirón liviano','up','row pull2 rear core curl'],['Pierna y cadera B','lo','hinge squat bridge core calf cardio']]};
+// Énfasis: cambia cuántos días y series recibe cada zona
+SLOTS.gluteo={
+1:[['Cuerpo completo','mix','hinge squat row core bridge pushV glute']],
+2:[['Cuerpo completo A','mix','squat hinge row core bridge pushH glute'],['Cuerpo completo B','mix','hinge lunge pushV core bridge pull2 curl']],
+3:[['Glúteos y piernas','lo','squat hinge bridge core lunge glute calf'],['Torso y core','up','pushH row pushV core pull2 tri curl'],['Cuerpo completo','mix','hinge bridge row core squat pushH cardio']],
+4:[['Glúteos y cadera','lo','hinge bridge lunge core glute squat'],['Torso y core','up','pushH row pushV core pull2 tri curl'],['Piernas y glúteos','lo','squat hinge bridge core lunge calf'],['Cuerpo completo','mix','pushV row hinge core bridge rear tri']],
+5:[['Glúteos y cadera','lo','hinge bridge lunge core glute squat'],['Empuje y core','up','pushH pushV core hombro tri core'],['Piernas y glúteos','lo','squat hinge bridge core lunge calf'],['Tirón y core','up','row row pull2 core rear curl'],['Glúteos y cuerpo completo','mix','bridge row squat core pushH glute cardio']],
+6:[['Glúteos y cadera','lo','hinge bridge lunge core glute'],['Empuje y core','up','pushH pushV core hombro tri'],['Piernas y glúteos','lo','squat hinge bridge core calf'],['Tirón y core','up','row row pull2 core rear curl'],['Glúteos, día liviano','lo','glute bridge core calf core'],['Cuerpo completo','mix','squat pushH row core hinge cardio']]};
+SLOTS.torso={
+1:[['Cuerpo completo','mix','pushH row squat core pushV hinge curl']],
+2:[['Cuerpo completo A','mix','pushH row squat core pushV curl tri'],['Cuerpo completo B','mix','row pushV hinge core pushH rear hombro']],
+3:[['Pecho, hombros y tríceps','up','pushH pushV pushH core hombro tri'],['Espalda y bíceps','up','row row pull2 core rear curl trap'],['Pierna y core','lo','squat hinge lunge core bridge calf']],
+4:[['Pecho y espalda','up','pushH row pushH core row pull2'],['Pierna y cadera','lo','squat hinge lunge core bridge calf'],['Hombros y brazos','up','pushV hombro core curl tri rear trap'],['Cuerpo completo','mix','pushH row squat core hinge curl tri']],
+5:[['Pecho y tríceps','up','pushH pushH pushV core tri tri'],['Pierna y cadera','lo','squat hinge lunge core bridge calf'],['Espalda y bíceps','up','row row pull2 core rear curl trap'],['Cuerpo completo','mix','hinge squat pushH core row cardio'],['Hombros y brazos','up','pushV pushV hombro core curl tri rear']],
+6:SLOTS[6]};
+// Grupos para elegir el día: [nombre, calentamiento, familias, músculos]
+const GRUPOS={pecho:['Pecho','up','pushH pushH pushH core tri pushH tri',['pecho']],espalda:['Espalda','up','row row pull2 core row rear trap',['dorsal','trapecio']],hombros:['Hombros','up','pushV pushV hombro core rear trap pushV',['hombro','hombroP']],brazos:['Brazos','up','curl tri curl tri core curl tri',['biceps','triceps']],
+piernas:['Piernas','lo','squat lunge squat core hinge calf squat',['cuad','isquio','gemelo']],gluteos:['Glúteos','lo','hinge bridge lunge core glute squat bridge',['gluteo']],abdomen:['Abdomen','mix','core core core cardio core core',['abs','oblicuo']],completo:['Cuerpo completo','mix','squat pushH row core hinge pushV curl',[]]};
 const PAT={empuje:'Empuje',tiron:'Tirón',pierna:'Pierna',cadera:'Cadera',core:'Core'};
 const EQ={db2:'2 mancuernas',db1:'1 mancuerna',bar:'Barra',kb:'Pesa rusa',bw:'Sin peso'};

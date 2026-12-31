@@ -7,6 +7,10 @@ App web en español, pensada para celular, que arma una rutina semanal con un se
 - Versión más fácil, más difícil y cambio de ejercicio
 - Calentamiento, estiramiento y temporizador de descanso
 - Figura 3D animada con los músculos que trabaja cada ejercicio
+- Color y énfasis de ejercicios según el perfil, siempre editables
+- Sesión a pedido por grupo muscular
+- Clases de pilates y barré en video (YouTube)
+- Música con el reproductor de Spotify, preseleccionada o con tu propio enlace
 - Racha con días de descanso protegidos, logros y récords personales
 - Registro de peso, repeticiones y esfuerzo, con sugerencias de carga
 
@@ -30,6 +34,8 @@ streamlit run streamlit_app.py
 | `streamlit_app.py` | Une y muestra la app |
 | `app/data.js` | Ejercicios, calentamiento y plantillas semanales |
 | `app/logic.js` | Cargas, rutina y progresión |
+| `app/clases.js` | Videos de pilates y barré, y colores |
+| `app/musica.js` | Playlists de Spotify |
 | `app/cuerpo.js` | Figura 3D y músculos de cada ejercicio (three.js) |
 | `app/app.js` | Pantallas, temporizadores y guardado |
 | `app/index.html` | Formulario y estilos |

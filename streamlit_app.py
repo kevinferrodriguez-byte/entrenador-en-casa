@@ -10,7 +10,7 @@ APP = Path(__file__).parent / "app"
 def armar_pagina() -> str:
     """Une el HTML y sus scripts en un solo documento."""
     html = (APP / "index.html").read_text(encoding="utf-8")
-    for nombre in ("data.js", "logic.js", "cuerpo.js", "app.js"):
+    for nombre in ("data.js", "logic.js", "clases.js", "musica.js", "cuerpo.js", "app.js"):
         codigo = (APP / nombre).read_text(encoding="utf-8")
         html = html.replace(
             f'<script src="{nombre}"></script>', f"<script>\n{codigo}\n</script>"
