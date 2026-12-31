@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi entrenador en casa</title>
+<meta name="description" content="App de entrenamiento en casa en español, pensada para celular. Crea una rutina semanal con mancuernas, barra y pesa rusa ajustables, indica qué discos poner, guía cada serie con temporizador de descanso y guarda el historial. Diseño negro con verde. También: rutina de gimnasio, entrenador personal, registro de pesas, workout tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+:root{--bg:#0a0c0a;--pan:#161a16;--pan2:#222822;--ink:#f3f6f2;--mut:#a9b3a8;--g:#22d34b;--gd:#0f3a1b;--warn:#ffc94d;--bad:#ff8a75;--pie:44px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Saira,system-ui,sans-serif;color-scheme:dark;overflow-x:clip}
+h1,h2,h3{font-family:'Saira Condensed',Saira,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:36px}h2{font-size:26px}h3{font-size:20px}p{margin:8px 0}
+main{max-width:640px;margin:auto;padding:20px 16px 190px}
+.mut{color:var(--mut)}small,.sm{font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;background:var(--pan2);padding:10px 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--g);color:#04140a;width:100%;min-height:60px;font-size:19px}
+button.ln{background:none;border:2px solid #3b453b}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.pan{background:var(--pan);border-radius:16px;padding:16px;margin:14px 0}
+.note{background:#2c2407;color:#ffe3a0;border-radius:12px;padding:12px 14px;margin:12px 0}
+.stop{background:#3b140d;color:#ffd2c8;border-radius:12px;padding:12px 14px;margin:12px 0}
+.tip{background:var(--gd);color:#d2f8da;border-radius:12px;padding:12px 14px;margin:12px 0}
+nav{position:fixed;inset:auto 0 0;background:#0f120f;border-top:1px solid #2a312a;display:flex;justify-content:center;padding:6px 8px calc(var(--pie,6px) + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:160px;background:none;color:var(--mut);padding:8px 4px;font-size:15px}
+nav button[aria-current=page]{color:#04140a;background:var(--g)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="v-hoy" hidden></section>
+<section id="v-semana" hidden></section>
+<section id="v-progreso" hidden></section>
+<section id="v-ses" hidden></section>
+
+<style>
+fieldset{border:0;margin:26px 0 0;padding:0}legend{font:700 24px/1.1 'Saira Condensed',Saira,sans-serif;padding:0;margin-bottom:8px}
+label.f{display:block;font-weight:600;margin:12px 0 0}label.f input,label.f select,textarea{display:block;width:100%;min-height:50px;margin-top:4px;background:var(--pan2);border:2px solid transparent;border-radius:12px;padding:10px 12px;font-weight:500;font-size:17px}
+label.f input:focus,label.f select:focus,textarea:focus{border-color:var(--g);outline:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:end}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ch label{position:relative;cursor:pointer}.ch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ch span{display:flex;align-items:center;min-height:48px;padding:8px 15px;border-radius:12px;background:var(--pan2);font-weight:600}.ch input:checked+span{background:var(--g);color:#04140a}.ch input:focus-visible+span{outline:3px solid #fff}
+.ch.dias label{flex:1}.ch.dias span{justify-content:center;padding:8px 0}
+</style>
+<section id="v-perfil" hidden>
+<h1 id="ptit">Tu perfil</h1>
+<p class="mut" id="pint">Escribe tus datos y crea tu primera rutina. Puedes cambiarlos cuando quieras.</p>
+<form id="form" novalidate>
+<fieldset><legend>Tu cuerpo</legend><div class="two">
+<label class="f">Edad (años)<input id="edad" type="number" inputmode="numeric" min="14" max="90"></label>
+<label class="f">Sexo<select id="sexo"><option value="h">Hombre</option><option value="m">Mujer</option><option value="x">Prefiero no decir</option></select></label>
+<label class="f">Estatura (cm)<input id="est" type="number" inputmode="decimal" min="120" max="220"></label>
+<label class="f">Peso (kg)<input id="peso" type="number" inputmode="decimal" min="35" max="220" step="0.1"></label></div></fieldset>
+<fieldset><legend>Tu plan</legend><div class="two">
+<label class="f">Nivel<select id="nivel"><option value="1">Principiante</option><option value="2">Intermedio</option><option value="3">Avanzado</option></select></label>
+<label class="f">Minutos por sesión<select id="min"><option>20</option><option>30</option><option>45</option><option>60</option><option>75</option></select></label></div>
+<label class="f">Objetivo<select id="obj"><option value="mixto">Todo: músculo, fuerza y menos grasa</option><option value="musculo">Ganar músculo</option><option value="grasa">Perder grasa</option><option value="fuerza">Fuerza</option><option value="tonificar">Tonificar</option></select></label>
+<p style="margin:16px 0 0;font-weight:600">Días de entrenamiento (de 1 a 6)</p><div class="ch dias" id="dias"></div></fieldset>
+<fieldset><legend>Prueba inicial</legend><p class="mut">Hazla después de calentar. Si la dejas en blanco, empiezas con cargas más bajas. Para apenas pierdas la técnica.</p>
+<label class="f">Flexiones seguidas<input id="flex" type="number" inputmode="numeric" min="0" max="150" placeholder="Sin hacer"></label>
+<div class="two"><label class="f">Sentadillas en 1 min<input id="sent" type="number" inputmode="numeric" min="0" max="120" placeholder="Sin hacer"></label><button type="button" class="ln" id="t60">Cronómetro 1 min</button>
+<label class="f">Plancha (segundos)<input id="plan" type="number" inputmode="numeric" min="0" max="600" placeholder="Sin hacer"></label><button type="button" class="ln" id="tpl">Medir plancha</button></div></fieldset>
+<fieldset><legend>Tu salud</legend><p style="font-weight:600;margin:0">¿Te duele o tienes lesionada alguna zona?</p><div class="ch" id="les"></div>
+<p style="font-weight:600;margin:18px 0 0">¿Tienes alguna de estas condiciones?</p><div class="ch" id="med"></div>
+<div id="medw" class="stop" hidden><b>Consulta a tu médico antes de empezar.</b> Con esta condición necesitas su visto bueno. La app no crea la rutina hasta que lo confirmes.<div class="ch"><label><input type="checkbox" id="ok"><span>Mi médico me autorizó a entrenar con pesas</span></label></div></div>
+<div id="lesw" class="note" hidden>Quitaré los ejercicios que más cargan esa zona. Si el dolor es fuerte, nuevo o lleva más de dos semanas, consulta a un médico o fisioterapeuta antes de entrenar.</div>
+<label class="f">Otra condición o nota<textarea id="nota" rows="2"></textarea></label><p class="sm mut">Es solo un recordatorio: la app no puede filtrar ejercicios con lo que escribas aquí. Si es una condición médica, consulta primero.</p></fieldset>
+<fieldset><legend>Tu equipo</legend><div class="ch"><label><input type="checkbox" id="mat"><span>Colchoneta</span></label><label><input type="checkbox" id="silla"><span>Silla firme</span></label></div>
+<div class="two"><label class="f">Discos en total<input id="discos" type="number" inputmode="numeric" min="2" max="40"></label>
+<label class="f">Peso de cada disco (kg)<input id="disco" type="number" inputmode="decimal" min="0.5" max="20" step="0.25"></label>
+<label class="f">Mancuerna vacía (kg)<input id="barra" type="number" inputmode="decimal" min="0" max="10" step="0.1"></label>
+<label class="f">Barra armada vacía (kg)<input id="barraL" type="number" inputmode="decimal" min="0" max="20" step="0.1"></label>
+<label class="f">Pesa rusa vacía (kg)<input id="kbB" type="number" inputmode="decimal" min="0" max="10" step="0.1"></label>
+<label class="f">Discos por lado, máximo<select id="lado"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<label class="f">Discos en la pesa rusa, máximo<select id="kbMax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
+<p class="sm mut">La barra armada usa las dos mancuernas: por eso cuento 2 + 2 kg. Si pesas la barra con el conector, corrige el número. Pon solo los discos que dejen rosca libre para apretar bien la tuerca.</p></fieldset>
+<p id="ferr" class="stop" role="alert" hidden></p>
+<button class="go" id="crear" style="margin-top:20px">Crear mi rutina</button>
+</form>
+<p class="sm mut" id="sync" style="margin-top:20px"></p>
+<div class="pan"><h3>Copia de seguridad</h3><p class="sm mut">Tus datos quedan solo en este navegador. Descarga una copia de vez en cuando, o para pasarte a otro celular.</p><div class="row"><button type="button" id="bex">Descargar copia</button><button type="button" id="bim">Cargar copia</button></div><input type="file" id="bfi" accept=".json,application/json" aria-label="Archivo de copia" hidden><p id="bms" class="sm" role="status"></p></div>
+<p class="sm mut">Guía general creada con inteligencia artificial. No reemplaza a un entrenador presencial ni a un profesional de la salud.</p>
+</section>
+</main>
+
+<style>
+.bar{display:block;width:100%;height:auto}
+.fig{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fig.uno{grid-template-columns:1fr;max-width:300px;margin:auto}.fig figure{margin:0;background:#e9efe7;border-radius:14px;color:#0a0c0a;text-align:center;padding:4px 0 8px;font-weight:600;font-size:14px}.fig svg{display:block;width:100%}
+.hero{background:var(--g);color:#04140a;margin:16px -16px 0;padding:20px 16px 22px}.hero .go{background:#0a0c0a;color:#fff}.hero h1{font-size:44px}
+.it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #2a312a;padding:12px 0;font-weight:500}
+.it svg{width:58px;height:58px;flex:none;background:#e9efe7;border-radius:12px}.it b{display:block;font-size:17px;line-height:1.25}.it>div{flex:1}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.kv div{background:var(--pan);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut)}.kv b{display:block;font:700 24px/1.1 'Saira Condensed',Saira,sans-serif;color:var(--ink)}
+details{border-bottom:1px solid #2a312a}summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:18px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:'+';font-size:26px;color:var(--g)}details[open]>summary::after{content:'–'}
+ol,ul{margin:0 0 14px;padding-left:22px}li{margin:6px 0}li::marker{color:var(--g);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--pan);border-radius:14px;padding:4px;margin:12px 0}.seg button{padding:8px 4px;background:none;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#0a0c0a}
+.pro{display:flex;gap:4px;margin:10px 0 16px}.pro i{flex:1;height:7px;border-radius:4px;background:var(--pan2)}.pro .d{background:var(--g)}.pro .c{background:#fff}
+.stp{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:8px;align-items:center;margin:8px 0;text-align:center}.stp button{font-size:26px;padding:0;min-height:56px}.stp b{font:700 32px/1 'Saira Condensed',Saira,sans-serif;display:block}
+.rp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rp button{padding:0}.rp button[aria-pressed=true]{background:var(--g);color:#04140a}
+.set{display:flex;width:100%;justify-content:space-between;gap:8px;background:var(--gd);margin:6px 0;font-weight:500}
+#rest{position:fixed;inset:auto 0 0;z-index:8;background:#fff;color:#0a0c0a;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}#rest>div{max-width:640px;margin:auto}#rest b{font:700 54px/1 'Saira Condensed',Saira,sans-serif;font-variant-numeric:tabular-nums}#rest .tr{height:8px;background:#d9e0d8;border-radius:4px;overflow:hidden;margin:8px 0}#rest .tr i{display:block;height:100%;background:#12a336}#rest button{background:#e1e8df;padding:8px 6px}#rest button.go{background:#0a0c0a;color:#fff;min-height:52px}
+[hidden]{display:none!important}
+.big{font:700 96px/1 'Saira Condensed',Saira,sans-serif;text-align:center;font-variant-numeric:tabular-nums;margin:12px 0}
+.hb{display:grid;grid-template-columns:86px minmax(0,1fr) 78px;gap:10px;align-items:center;margin:10px 0;font-size:15px}.hb i{display:block;height:18px;border-radius:4px;background:var(--g)}.hb span:last-child{text-align:right}
+dialog{border:0;border-radius:20px;background:var(--pan);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:86dvh;overflow:auto;padding:18px}dialog::backdrop{background:#000b}
+.chk{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--pan);margin:8px 0;font-weight:500;padding:12px 14px}.chk::before{content:'';flex:none;width:26px;height:26px;border:3px solid #58645a;border-radius:8px}.chk[aria-pressed=true]::before{background:var(--g);border-color:var(--g)}.chk[aria-pressed=true]{color:var(--mut)}.chk b{display:block}
+</style>
+<div id="rest" role="timer" hidden></div>
+<nav id="nav"><button data-a="tab" data-v="hoy">Hoy</button><button data-a="tab" data-v="semana">Semana</button><button data-a="tab" data-v="progreso">Progreso</button><button data-a="tab" data-v="perfil">Perfil</button></nav>
+<dialog id="dlg"></dialog>
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
